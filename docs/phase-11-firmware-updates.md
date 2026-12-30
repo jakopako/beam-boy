@@ -4,8 +4,8 @@
 > first-boot rollback and USB recovery.** Settings > Update firmware checks,
 > installs and restarts; the firmware trusts release key `bb-release-1`.
 >
-> Latest published stable firmware: **0.9.3 (sequence 4)**, signed and promoted
-> at [`fw-v0.9.3`](https://github.com/jakopako/beam-boy/releases/tag/fw-v0.9.3).
+> Latest published stable firmware: **0.9.4 (sequence 5)**, signed and promoted
+> at [`fw-v0.9.4`](https://github.com/jakopako/beam-boy/releases/tag/fw-v0.9.4).
 > The live pointer is [`stable.json`](https://beamboy.ch/firmware/stable.json).
 
 ## What exists
@@ -182,7 +182,7 @@ Behaviour that is easy to miss:
 
 This checklist passed on the Feather using a test image at 0.9.0 / sequence 1
 and an OTA release at 0.9.1 / sequence 2. Those identities are historical:
-the current stable release is 0.9.3 / sequence 4, so the exact release steps
+the current stable release is 0.9.4 / sequence 5, so the exact release steps
 below cannot be replayed or promoted again. For a new hardware run, use fresh,
 strictly increasing identities and follow the current Release procedure.
 

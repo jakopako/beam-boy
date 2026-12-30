@@ -813,7 +813,7 @@ user data during probation, and marks the running image healthy only after five 
 seconds in the launcher with controls inhibited. Physical rollback and USB recovery have also
 been verified.
 
-The latest published stable release is **0.9.3 (sequence 4)**. Its signed assets were verified,
+The latest published stable release is **0.9.4 (sequence 5)**. Its signed assets were verified,
 and the stable pointer was deployed at `https://beamboy.ch/firmware/stable.json`.
 
 - Reuse the existing `Network` connection component and replace the unsafe internals of `Ota`,
