@@ -182,8 +182,8 @@ and the plugs and are harmless: the manufacturer cuts the lettering off there.
 - Rubber pad: the four-button pad from a PS4 controller repair set
   ([example](https://www.ebay.de/itm/840213766015)), cut in half. One pad is
   enough for two consoles.
-- Contact centres: A at (110, 19), B at (98, 31), 17.0 mm apart. Which one is A in
-  the current build still has to be confirmed, see [Open points](#open-points).
+- Contact centres: A at (98, 31), B at (110, 19), 17.0 mm apart, as in the current
+  build. Seen from above with the tube at the top, A is the upper left one.
 - Contacts: interleaved fingers in an 8 mm circle, about 0.5 mm wide with 0.5 mm
   gaps, no solder mask over them. One side goes to the button, the other to GND.
 - Screw hole at (104, 25), as now.
@@ -215,9 +215,6 @@ Before ordering, check on real parts:
 - [ ] **Rubber pads:** check on a real set that neighbouring buttons are 17 mm
       apart. The shape and proportions match the current pad in photos, but the
       listing gives no usable dimensions.
-- [ ] **Buttons:** confirm which contact is A in the current build. The layout has
-      A at the lower right and B at the upper left, seen from above with the tube
-      at the top.
 - [ ] **Old button board:** confirm the 1 mm thickness with calipers.
 
 Also before ordering:
