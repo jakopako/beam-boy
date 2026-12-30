@@ -1,9 +1,9 @@
 # Beam Boy PCB specification
 
-> **Status: draft, nothing ordered or built yet.** The schematics are drawn and
-> pass KiCad's electrical check; the board layouts are not started. The outlines
-> were checked against the 3D model of the v1 case. The stick and the rubber pads
-> still have to be checked against real parts (see [Open points](#open-points)).
+> **Status: draft, nothing ordered or built yet.** Schematics and board layouts
+> are drawn; KiCad's electrical and design rule checks (ERC and DRC) report no
+> errors. The outlines were checked against the 3D model of the v1 case. The
+> stick and the rubber pads still have to be checked against real parts (see [Open points](#open-points)).
 
 Two boards replace the hand wiring inside the existing case:
 
@@ -16,9 +16,9 @@ Two boards replace the hand wiring inside the existing case:
 
 | File | Contents |
 |---|---|
-| `main-board/`, `button-board/` | KiCad 10 projects. Open the `.kicad_pro` file; the PDF in each folder shows the schematic without KiCad |
-| `BeamBoy.kicad_sym`, `BeamBoy.pretty/` | Our own symbols and footprints: Feather, stick, button contact |
-| `main-board.dxf`, `button-board.dxf` | Outline and screw holes in mm. Import into KiCad's `Edge.Cuts` layer |
+| `main-board/`, `button-board/` | KiCad 10 projects. Open the `.kicad_pro` file; the PDFs in each folder show the schematic and the layout without KiCad. The layout PDFs are at 1:1 |
+| `BeamBoy.kicad_sym`, `BeamBoy.pretty/` | Our own symbols and footprints: Feather, stick, button contact, lying capacitor |
+| `main-board.dxf`, `button-board.dxf` | Outline and screw holes in mm. For checking against the case model |
 | `layout.png` | Placement of all parts |
 
 All positions below are in the coordinates of the case model, in mm: X to the
@@ -160,13 +160,19 @@ Only 2 mm are free below the main board: trim all pins there to 1.5 mm.
 - 2 layers, 1 oz copper, **ENIG** finish; main board 1.6 mm thick. The button contacts need the
   gold; plain tinned pads wear and corrode.
 - Ground plane on both layers.
-- `VBAT`, `VSW` and their ground return: at least 2 mm wide, or filled areas.
-  They carry the whole tube current. Use 24 AWG or thicker wire for J1 and J2.
+- `VBAT`, `VSW` and their ground return: filled areas, on both layers where they
+  pass between the Feather's pins. The narrowest spot is about 1.3 mm wide, at
+  `EN`. They carry the whole tube current. Use 24 AWG or thicker wire for J1 and J2.
 - **No copper under the Feather's antenna.** The notch at the top of the main
   board is for this; keep copper 1 mm away from its edges too.
 - C1 next to J1, R1 close to Feather pin `5`.
 - Keep `STICK_X` and `STICK_Y` away from `LED_DATA` and `VSW`.
 - Label every connector pin, and mark pin 1.
+- No copper or vias within 2.2 mm of a screw hole's centre, for the screw heads.
+
+DRC reports 22 warnings about lettering that crosses the board edge (16 on the
+main board, 6 on the button board). They come from the outlines of the Feather
+and the plugs and are harmless: the manufacturer cuts the lettering off there.
 
 ### Button board
 
@@ -176,8 +182,8 @@ Only 2 mm are free below the main board: trim all pins there to 1.5 mm.
 - Rubber pad: the four-button pad from a PS4 controller repair set
   ([example](https://www.ebay.de/itm/840213766015)), cut in half. One pad is
   enough for two consoles.
-- Contact centres: B at one of (98, 31) and (110, 19), A at the other, as in the
-  current build. They are 17.0 mm apart.
+- Contact centres: A at (110, 19), B at (98, 31), 17.0 mm apart. Which one is A in
+  the current build still has to be confirmed, see [Open points](#open-points).
 - Contacts: interleaved fingers in an 8 mm circle, about 0.5 mm wide with 0.5 mm
   gaps, no solder mask over them. One side goes to the button, the other to GND.
 - Screw hole at (104, 25), as now.
@@ -199,7 +205,7 @@ the main board and the case or lid is 0.5 mm.
 
 ## Open points
 
-Before drawing the final board:
+Before ordering, check on real parts:
 
 - [ ] **Stick:** buy one Adafruit 512. Compare its height, cap and pins with the
       current module.
@@ -209,11 +215,15 @@ Before drawing the final board:
 - [ ] **Rubber pads:** check on a real set that neighbouring buttons are 17 mm
       apart. The shape and proportions match the current pad in photos, but the
       listing gives no usable dimensions.
+- [ ] **Buttons:** confirm which contact is A in the current build. The layout has
+      A at the lower right and B at the upper left, seen from above with the tube
+      at the top.
 - [ ] **Old button board:** confirm the 1 mm thickness with calipers.
 
-Before ordering:
+Also before ordering:
 
-- [ ] Print both outlines at 1:1 on paper and lay them into the case.
+- [ ] Print both layout PDFs at 100% on paper, lay them into the case and put the
+      real parts on them.
 - [ ] Check the connector and capacitor heights against their datasheets.
 - [x] Run KiCad's electrical check (ERC). Repeat it after any schematic change.
-- [ ] Run KiCad's design rule check (DRC) on the finished layouts.
+- [x] Run KiCad's design rule check (DRC). Repeat it after any layout change.

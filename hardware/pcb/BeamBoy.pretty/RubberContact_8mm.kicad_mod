@@ -7,7 +7,7 @@
 	(property "Reference" "REF**"
 		(at 0 -5.5 0)
 		(layer "F.SilkS")
-		(uuid "2f42a923-32c1-4a86-8be7-1b3373ab27fb")
+		(uuid "5be17876-d980-4741-9f78-3159877186fa")
 		(effects
 			(font
 				(size 1 1)
@@ -18,7 +18,7 @@
 	(property "Value" "RubberContact_8mm"
 		(at 0 5.5 0)
 		(layer "F.Fab")
-		(uuid "6c8364f7-cc78-4370-af52-1c16ce6bbbbc")
+		(uuid "75bca56b-2e55-484c-ba84-df868a2d76ab")
 		(effects
 			(font
 				(size 1 1)
@@ -30,7 +30,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "21617d14-bd90-4cf1-a739-ec435f41c564")
+		(uuid "1e7b6ceb-6472-4008-8fa1-7499adce7819")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -41,15 +41,26 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "5f455e84-1484-4259-ae62-fdbc190097e4")
+		(uuid "2af3b96e-3aec-4f8e-8730-95c80bdef3eb")
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
 	)
-	(attr exclude_from_pos_files exclude_from_bom)
+	(attr smd exclude_from_pos_files exclude_from_bom allow_soldermask_bridges)
 	(duplicate_pad_numbers_are_jumpers no)
+	(fp_circle
+		(center 0 0)
+		(end 4.25 0)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.Mask")
+		(uuid "384f3747-3f56-471d-a842-ac5021d098c6")
+	)
 	(fp_circle
 		(center 0 0)
 		(end 4.5 0)
@@ -59,7 +70,7 @@
 		)
 		(fill no)
 		(layer "F.CrtYd")
-		(uuid "79788e35-b365-4157-a8e9-905804969ccc")
+		(uuid "737e84c5-5f20-4e21-91ca-82fd7fa27a92")
 	)
 	(pad "1" smd custom
 		(at -0.5 0)
@@ -92,7 +103,7 @@
 				(width 0.5)
 			)
 		)
-		(uuid "703d530e-5b73-430c-bc5e-e35ab32f86ee")
+		(uuid "6a7a6a65-2c63-44a3-8dde-020dde934709")
 	)
 	(pad "2" smd custom
 		(at 0.5 0)
@@ -125,7 +136,7 @@
 				(width 0.5)
 			)
 		)
-		(uuid "d4d700c8-986d-4f83-a29a-08e2894c44e2")
+		(uuid "84562234-2357-4241-9665-49319f258e20")
 	)
 	(embedded_fonts no)
 )
