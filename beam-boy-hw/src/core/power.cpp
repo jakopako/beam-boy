@@ -55,6 +55,22 @@ void Power::updateChargeState() {
   Serial.println("V)");
 }
 
+void Power::updateLevel() {
+  level_.update(percent_);
+
+  const uint8_t pending = level_.pendingCriticalReadings();
+  if (pending == 0) return;
+  Serial.print("[power] critical reading ");
+  Serial.print(pending);
+  Serial.print("/");
+  Serial.print(kCriticalConfirmReadings);
+  Serial.print(" at ");
+  Serial.print(percent_, 2);
+  Serial.print("%  ");
+  Serial.print(voltage_, 2);
+  Serial.println("V -- waiting for confirmation");
+}
+
 bool Power::begin() {
   // Set up before the gauge check: USB presence is a plain GPIO and does not
   // depend on the gauge being there or answering.
@@ -110,12 +126,10 @@ bool Power::begin() {
     return false;
   }
 
-  // Seeded from the first real reading. Leaving this at kNormal until the
-  // first update() would mean a console booted on an already-flat battery
-  // spends its first second believing it is fine -- and, worse, would classify
-  // that first real sample with kNormal as its "previous" level, applying the
-  // wrong side of the hysteresis at exactly the moment it matters most.
-  level_ = classifyPowerLevel(percent_, PowerLevel::kNormal);
+  // Seeded from the first real reading, so a console booted on a low battery
+  // warns from the first frame. On an already-flat one this counts as the
+  // first of the readings needed to confirm kCritical.
+  updateLevel();
   // Seeded silently: the banner below already reports it, and a
   // "on battery -> charging" line at boot would describe a transition that
   // never happened.
@@ -127,7 +141,7 @@ bool Power::begin() {
   Serial.print("%  ");
   Serial.print(voltage_, 2);
   Serial.print("V  ");
-  Serial.print(powerLevelName(level_));
+  Serial.print(powerLevelName(level()));
   Serial.print("  ");
   Serial.println(chargeStateName(charge_state_));
   return true;
@@ -159,7 +173,7 @@ void Power::update(uint32_t now_ms) {
 }
 
 void Power::pollGauge() {
-  const PowerLevel previous_level = level_;
+  const PowerLevel previous_level = level();
   const bool was_ready = ready_;
 
   if (!readGauge()) {
@@ -175,12 +189,10 @@ void Power::pollGauge() {
   }
   last_read_rejected_ = false;
 
-  // A gauge that only became readable after boot still needs its level seeded
-  // from kNormal rather than hysteresis-classified against a level that was
-  // never based on a real measurement.
+  // A gauge that only became readable after boot is seeded from kNormal here:
+  // the tracker starts there and has not been fed anything until now.
   ready_ = true;
-  level_ = classifyPowerLevel(percent_,
-                              was_ready ? level_ : PowerLevel::kNormal);
+  updateLevel();
 
   if (!was_ready) {
     Serial.print("[power] gauge now readable: ");
@@ -188,7 +200,7 @@ void Power::pollGauge() {
     Serial.print("%  ");
     Serial.print(voltage_, 2);
     Serial.print("V  ");
-    Serial.println(powerLevelName(level_));
+    Serial.println(powerLevelName(level()));
     return;
   }
 
@@ -197,11 +209,11 @@ void Power::pollGauge() {
   // the log while telling you nothing a periodic summary does not. The
   // *changes* are the events worth timestamping -- when the warning appeared,
   // when the cable went in.
-  if (level_ != previous_level) {
+  if (level() != previous_level) {
     Serial.print("[power] level ");
     Serial.print(powerLevelName(previous_level));
     Serial.print(" -> ");
-    Serial.print(powerLevelName(level_));
+    Serial.print(powerLevelName(level()));
     Serial.print("  (");
     Serial.print(percent_, 1);
     Serial.print("%  ");
