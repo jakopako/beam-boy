@@ -78,7 +78,8 @@ divider — see [USB power sense](#usb-power-sense) below.
   - `updatePower()` runs every frame, right after input sampling and before
     the pause/exit-gesture logic — a critical battery pre-empts *everything*,
     mid-game, mid-pause, mid-menu.
-  - The instant `alertLevel()` reads `kCritical`, `beginCriticalShutdown()`
+  - The instant `alertLevel()` reads `kCritical` (after
+    `kCriticalConfirmReadings` readings in a row), `beginCriticalShutdown()`
     flushes storage (and the current game's score, if any) **before** a single
     frame of the shutdown animation plays, so the write is guaranteed to
     complete while power is still guaranteed — ahead of the hardware
@@ -195,7 +196,7 @@ and went into deep sleep about a second into boot:
 [power] entering deep sleep at 88.5%
 ```
 
-Two independent faults, fixed separately:
+Three independent faults, fixed separately:
 
 - **A bad reading reached the policy layer at all.** `isPlausibleReading()`
   now gates every read, and `Power::readGauge()` commits percent and voltage
@@ -207,10 +208,18 @@ Two independent faults, fixed separately:
   was seen reporting `0%` with a believable VCELL shortly after boot. That
   costs nothing for a genuinely draining battery, which crosses the 5%
   critical threshold (and shuts down) long before it could read `0%`.
+  Small non-zero percentages are just as wrong while the SOC settles, so any
+  critical percentage above `kMaxCriticalVoltage` (3.8 V) is rejected as well:
+  a cell really at 5% sits around 3.6 V.
   `begin()` additionally
   gives the chip a bounded warm-up (8 × 50 ms) so the boot banner is
   meaningful; `update()` applies the same gate regardless, so a gauge slower
   than that budget still recovers on its own.
+- **One reading was enough to shut down.** `PowerLevelTracker` now needs
+  `kCriticalConfirmReadings` (3) accepted critical readings in a row, about
+  two seconds at one poll a second, and holds the previous level until then.
+  Each unconfirmed one is logged. Leaving critical still takes a single good
+  reading.
 - **The shutdown was unconditional once started.** It now aborts if the
   battery climbs back out of critical mid-sweep. A real battery does not
   recover in two seconds, so this only ever fires on a reading that should not
@@ -272,6 +281,8 @@ and a deliberate one produce an identical boot.
 | --- | --- | --- |
 | `kLowBatteryPercent` / recover | 15 / 20 | `power_policy.h` |
 | `kCriticalBatteryPercent` / recover | 5 / 10 | `power_policy.h` |
+| `kCriticalConfirmReadings` | 3 | `power_policy.h` |
+| `kMaxCriticalVoltage` | 3.8 V | `power_policy.h` |
 | `kIdleSleepEnabled` | false (v1) | `power_policy.h` |
 | `kIdleSleepMs` | 120000 (2 min) | `power_policy.h` |
 | `kIdleFadeMs` | 1000 | `engine.h` |

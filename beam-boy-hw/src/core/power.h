@@ -94,13 +94,13 @@ class Power {
 
   // The battery's own classification, for diagnostics. Warnings and shutdown
   // must read alertLevel() instead.
-  PowerLevel level() const { return level_; }
+  PowerLevel level() const { return level_.level(); }
 
   // level(), overridden to kNormal while USB is powering the console -- see
   // effectivePowerLevel(). This is what the low-battery pixel and the
   // critical shutdown act on.
   PowerLevel alertLevel() const {
-    return effectivePowerLevel(level_, usb_present_);
+    return effectivePowerLevel(level(), usb_present_);
   }
 
  private:
@@ -126,6 +126,10 @@ class Power {
   // logs the transition if there was one.
   void updateChargeState();
 
+  // Feeds percent_ to the level tracker, and logs a critical reading that is
+  // still waiting to be confirmed.
+  void updateLevel();
+
   void pollGauge();
 
   Adafruit_MAX17048 gauge_;
@@ -145,7 +149,7 @@ class Power {
   float percent_ = 100.0f;
   float voltage_ = 0.0f;
   ChargeState charge_state_ = ChargeState::kOnBattery;
-  PowerLevel level_ = PowerLevel::kNormal;
+  PowerLevelTracker level_;
 };
 
 }  // namespace beamboy

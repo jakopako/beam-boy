@@ -36,8 +36,7 @@ void test_discharging_from_normal_enters_low_at_the_threshold() {
 void test_discharging_from_normal_can_reach_critical_directly() {
   // A single sample landing below the critical threshold must not be
   // softened into "low" just because the previous reading was miles above
-  // it -- a stalled read followed by a sudden true value must still trip
-  // the safe-shutdown path immediately.
+  // it. Guarding against a single bad sample is PowerLevelTracker's job.
   TEST_ASSERT_TRUE(classifyPowerLevel(5.0f, PowerLevel::kNormal) ==
                     PowerLevel::kCritical);
 }
@@ -84,6 +83,48 @@ void test_low_survives_dithering_around_the_entry_threshold() {
   TEST_ASSERT_TRUE(level == PowerLevel::kLow);
   level = classifyPowerLevel(14.7f, level);  // dithers back down
   TEST_ASSERT_TRUE(level == PowerLevel::kLow);
+}
+
+// --- PowerLevelTracker -----------------------------------------------------
+
+void test_critical_needs_several_readings_in_a_row() {
+  PowerLevelTracker tracker;
+  for (uint8_t i = 1; i < kCriticalConfirmReadings; ++i) {
+    TEST_ASSERT_TRUE(tracker.update(3.0f) == PowerLevel::kNormal);
+    TEST_ASSERT_EQUAL(i, tracker.pendingCriticalReadings());
+  }
+  TEST_ASSERT_TRUE(tracker.update(3.0f) == PowerLevel::kCritical);
+  TEST_ASSERT_EQUAL(0, tracker.pendingCriticalReadings());
+  TEST_ASSERT_TRUE(tracker.update(3.0f) == PowerLevel::kCritical);
+}
+
+void test_a_healthy_reading_restarts_the_critical_count() {
+  PowerLevelTracker tracker;
+  for (uint8_t i = 1; i < kCriticalConfirmReadings; ++i) tracker.update(3.0f);
+  TEST_ASSERT_TRUE(tracker.update(80.0f) == PowerLevel::kNormal);
+  for (uint8_t i = 1; i < kCriticalConfirmReadings; ++i) {
+    TEST_ASSERT_TRUE(tracker.update(3.0f) == PowerLevel::kNormal);
+  }
+  TEST_ASSERT_TRUE(tracker.update(3.0f) == PowerLevel::kCritical);
+}
+
+// The ordinary discharge: the warning stays up while critical is confirmed.
+void test_low_is_held_while_critical_is_being_confirmed() {
+  PowerLevelTracker tracker;
+  TEST_ASSERT_TRUE(tracker.update(12.0f) == PowerLevel::kLow);
+  for (uint8_t i = 1; i < kCriticalConfirmReadings; ++i) {
+    TEST_ASSERT_TRUE(tracker.update(4.9f) == PowerLevel::kLow);
+  }
+  TEST_ASSERT_TRUE(tracker.update(4.9f) == PowerLevel::kCritical);
+}
+
+// Only entering critical is delayed. Aborting a shutdown sweep relies on one
+// good reading being enough, since there may only be time for one.
+void test_one_good_reading_leaves_critical() {
+  PowerLevelTracker tracker;
+  for (uint8_t i = 0; i < kCriticalConfirmReadings; ++i) tracker.update(3.0f);
+  TEST_ASSERT_TRUE(tracker.level() == PowerLevel::kCritical);
+  TEST_ASSERT_TRUE(tracker.update(88.0f) == PowerLevel::kNormal);
 }
 
 // --- effectivePowerLevel -------------------------------------------------
@@ -166,6 +207,18 @@ void test_a_nearly_empty_battery_is_still_believed() {
 void test_a_zero_percent_reading_is_rejected_even_at_a_normal_voltage() {
   TEST_ASSERT_FALSE(isPlausibleReading(0.0f, 3.90f));
   TEST_ASSERT_FALSE(isPlausibleReading(0.0f, 3.00f));
+}
+
+// The rest of the same bug: a SOC still settling can also pass through small
+// non-zero values, which the voltage shows to be just as wrong.
+void test_a_critical_percentage_is_rejected_if_the_voltage_contradicts_it() {
+  TEST_ASSERT_FALSE(isPlausibleReading(0.03f, 4.23f));
+  TEST_ASSERT_FALSE(isPlausibleReading(2.0f, 4.20f));
+  TEST_ASSERT_FALSE(isPlausibleReading(kCriticalBatteryPercent,
+                                       kMaxCriticalVoltage + 0.01f));
+  TEST_ASSERT_TRUE(isPlausibleReading(kCriticalBatteryPercent,
+                                      kMaxCriticalVoltage));
+  TEST_ASSERT_TRUE(isPlausibleReading(kCriticalBatteryPercent + 0.1f, 4.20f));
 }
 
 // Rejecting 0 % is only safe because the critical shutdown fires well before
@@ -290,6 +343,10 @@ int main(int, char**) {
   RUN_TEST(test_critical_recovers_into_low_not_normal);
   RUN_TEST(test_critical_can_recover_all_the_way_to_normal);
   RUN_TEST(test_low_survives_dithering_around_the_entry_threshold);
+  RUN_TEST(test_critical_needs_several_readings_in_a_row);
+  RUN_TEST(test_a_healthy_reading_restarts_the_critical_count);
+  RUN_TEST(test_low_is_held_while_critical_is_being_confirmed);
+  RUN_TEST(test_one_good_reading_leaves_critical);
   RUN_TEST(test_on_battery_the_alert_level_is_the_battery_level);
   RUN_TEST(test_on_usb_low_and_critical_are_suppressed);
   RUN_TEST(test_unplugging_a_critical_battery_brings_the_shutdown_back);
@@ -299,6 +356,8 @@ int main(int, char**) {
   RUN_TEST(test_a_normal_reading_is_accepted);
   RUN_TEST(test_a_nearly_empty_battery_is_still_believed);
   RUN_TEST(test_a_zero_percent_reading_is_rejected_even_at_a_normal_voltage);
+  RUN_TEST(
+      test_a_critical_percentage_is_rejected_if_the_voltage_contradicts_it);
   RUN_TEST(test_critical_fires_before_a_reading_would_be_rejected);
   RUN_TEST(test_slightly_over_full_is_accepted);
   RUN_TEST(test_readings_outside_the_physical_range_are_rejected);

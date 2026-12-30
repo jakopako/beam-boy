@@ -76,6 +76,44 @@ inline PowerLevel classifyPowerLevel(float percent, PowerLevel previous) {
   return PowerLevel::kNormal;
 }
 
+// How many accepted readings in a row have to classify as critical before the
+// level becomes kCritical. A shutdown is too disruptive to hang on one sample
+// from a gauge that is known to misreport while it settles. At one poll a
+// second this delays a genuine shutdown by about two seconds, which 5 % of
+// charge covers many times over.
+constexpr uint8_t kCriticalConfirmReadings = 3;
+
+// classifyPowerLevel() plus that confirmation. Only entering kCritical is
+// delayed: the previous level is held until it is confirmed, and one healthy
+// reading is enough to leave again, or to restart the count.
+//
+// Feed it only readings isPlausibleReading() accepted. A rejected one carries
+// no information, so it neither advances nor resets the count.
+class PowerLevelTracker {
+ public:
+  PowerLevel update(float percent) {
+    const PowerLevel next = classifyPowerLevel(percent, level_);
+    if (next != PowerLevel::kCritical) {
+      critical_readings_ = 0;
+      level_ = next;
+    } else if (level_ != PowerLevel::kCritical &&
+               ++critical_readings_ >= kCriticalConfirmReadings) {
+      critical_readings_ = 0;
+      level_ = next;
+    }
+    return level_;
+  }
+
+  PowerLevel level() const { return level_; }
+
+  // Critical readings seen but not yet confirmed. For logs only.
+  uint8_t pendingCriticalReadings() const { return critical_readings_; }
+
+ private:
+  PowerLevel level_ = PowerLevel::kNormal;
+  uint8_t critical_readings_ = 0;
+};
+
 // The level every warning and shutdown decision should act on, as opposed to
 // the battery's own classification.
 //
@@ -183,16 +221,24 @@ inline const char* chargeStateName(ChargeState state) {
 // Rejecting it costs nothing for a genuinely draining battery: it passes
 // kCriticalBatteryPercent (5 %) long before reaching 0 %, so the critical
 // shutdown has already happened.
+//
+// The same goes for any critical percentage the voltage contradicts: SOC can
+// settle through small non-zero values too. A LiPo that is really at 5 % sits
+// around 3.6 V, and load only pulls that lower, so one still above
+// kMaxCriticalVoltage is nowhere near empty. The margin leaves room for the
+// charger lifting the voltage of a cell that really is.
 constexpr float kMinPlausibleVoltage = 2.5f;
 constexpr float kMaxPlausibleVoltage = 5.0f;
 constexpr float kMinPlausiblePercent = 0.01f;
 // The gauge reports slightly over 100% on a freshly-charged cell; that is
 // normal and must not be mistaken for a bad reading.
 constexpr float kMaxPlausiblePercent = 110.0f;
+constexpr float kMaxCriticalVoltage = 3.8f;
 
 constexpr bool isPlausibleReading(float percent, float voltage) {
   return voltage >= kMinPlausibleVoltage && voltage <= kMaxPlausibleVoltage &&
-         percent >= kMinPlausiblePercent && percent <= kMaxPlausiblePercent;
+         percent >= kMinPlausiblePercent && percent <= kMaxPlausiblePercent &&
+         (percent > kCriticalBatteryPercent || voltage <= kMaxCriticalVoltage);
 }
 
 // V1 has no switched tube supply: deep sleep leaves its standby draw intact.
