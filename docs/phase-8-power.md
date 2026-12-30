@@ -341,16 +341,33 @@ the console will randomly believe it is plugged in.
 
 ## Power switch
 
-V1 uses a **DPDT switch with two electrically independent poles**:
+V1 uses a single **SPDT switch** that controls the Feather and the tube
+together:
 
-- In the off position, one pole connects **EN to GND**, disabling the
-  Feather's 3.3 V regulator. In the on position, EN is left unconnected so
-  its onboard pull-up enables the regulator.
-- The other pole connects **BAT to the tube's positive supply** only in the
-  on position. Tube ground remains connected.
+```
+Feather "BAT" pin ──── outer terminal 1 (on)
+Feather "EN" pin ──┬── middle terminal
+Tube + ────────────┘
+GND ────────────────── outer terminal 2 (off)
+```
 
-Do not electrically join the two poles. The tube-supply pole must be rated
-for the tube's maximum DC current.
+| Position | EN | Tube + |
+|---|---|---|
+| On | BAT: the 3.3 V regulator runs | BAT: powered |
+| Off | GND: the regulator is disabled | GND: no supply, so no standby draw |
+
+Tube ground stays connected in both positions.
+
+⚠️ `EN` sits between `BAT` and `USB` on the header. Never connect the middle
+terminal to `USB`: with a cable plugged in, that would put 5 V straight onto the
+battery when on, and short USB to GND when off.
+
+Choosing the switch:
+
+- It must be **break-before-make**. A make-before-break (shorting) switch
+  briefly shorts BAT to GND on every flip.
+- Its contacts carry the tube's whole supply current, so they must be rated
+  for the tube's maximum DC current (pick ≥ 2 A).
 
 The battery remains connected to the Feather's JST connector, so it can
 charge over USB while switched off. This is not a complete battery
@@ -376,7 +393,8 @@ setting normally to save before switching off.
   finds the MAX17048 and reports plausible percentage/voltage values;
   deep sleep remains asleep until an actual button press, and the ext1 wake
   mask identifies the pressed button correctly. Idle sleep is now disabled
-  for v1. Validate the DPDT wiring and measure off-state current once fitted.
+  for v1. The SPDT power switch is fitted and in use; its off-state current
+  has not been measured.
   Threshold tuning after a full discharge cycle remains a follow-up: the
   current 15% warning and 5% critical shutdown values are defaults, not a
   substitute for the pack's undervoltage protection.

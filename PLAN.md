@@ -65,7 +65,7 @@ the most deliberate design — which is exactly what this plan front-loads.
 | Stick             | **2-axis analog thumbstick with push switch** (PS2-style module)                                                                            | ~€2. Gives absolute + velocity control on X and Y axes.                                                                                                                                                                                                                                                                                |
 | Buttons           | **2 × 6 mm tactile switches**                                                                                                               | Named **A** (action/confirm) and **B** (back/cancel).                                                                                                                                                                                                                                                                                  |
 | Battery           | **LiPo pouch cell, 2000–2500 mAh, with JST-PH connector and built-in protection**                                                           | Rechargeable — the user never buys a battery. A pouch cell fits a flat handheld grip far better than a cylindrical 18650. Must include a protection circuit (most pouch cells with a JST lead do).                                                                                                                                     |
-| Power switch      | **DPDT slide switch, two independent poles**: one pole ties **EN to GND** when off; the other connects **BAT to the tube's +** only when on | The battery stays on the Feather's JST connector, so it charges over USB while switched off. Off is not zero drain: the charger and fuel gauge still draw standby current. Rate the tube pole for the tube's peak current (~1 A full white at cap 128; pick ≥ 2 A). See [`docs/phase-8-power.md`](docs/phase-8-power.md#power-switch). |
+| Power switch      | **SPDT slide switch, break-before-make**: middle terminal to **EN and the tube's +**, outer ones to **BAT** (on) and **GND** (off)          | The battery stays on the Feather's JST connector, so it charges over USB while switched off. Off is not zero drain: the charger and fuel gauge still draw standby current. Rate the contacts for the tube's peak current (~1 A full white at cap 128; pick ≥ 2 A). See [`docs/phase-8-power.md`](docs/phase-8-power.md#power-switch). |
 | Misc              | JST connector for the tube, 470 µF cap across strip power, 330 Ω resistor in the data line                                                  | Standard NeoPixel hygiene — the cap absorbs inrush, the resistor tames data ringing.                                                                                                                                                                                                                                                   |
 
 **Total: roughly €35–45** on top of what you own (Feather route), or €27–37 with the
@@ -118,8 +118,8 @@ constraint** — the cap exists to bound the worst case, not to ration the batte
 - **Idle sleep:** disabled for v1 (`kIdleSleepEnabled = false`), since the BAT-powered tube
   still draws ~20 mA while black. The retained two-minute fade/sleep path can be re-enabled
   when a GPIO-controlled tube supply is added. Critical-battery shutdown remains active.
-- **Power cutoff & charging design:** A physical DPDT switch uses independent poles to connect
-  EN to GND while OFF and disconnect BAT from the tube's positive supply. The battery remains
+- **Power cutoff & charging design:** A physical SPDT switch connects both EN and the tube's
+  positive supply to BAT while ON and to GND while OFF. The battery remains
   connected to the charger, allowing charging while OFF, but battery-side standby draw remains.
   Use a protected LiPo and switch off/recharge after critical shutdown: firmware sleep alone
   cannot stop the tube's standby draw. See `docs/phase-8-power.md` for wiring details.
@@ -599,7 +599,7 @@ it over the air is item 5.)_
    - A red sweep closing in from both ends plays for `kCriticalShutdownMs`, then the device configures `esp_sleep_enable_ext1_wakeup()` on the A/B/stick-press GPIOs (`ESP_EXT1_WAKEUP_ANY_LOW`, since they're `INPUT_PULLUP`) and calls `esp_deep_sleep_start()`.
 
 5. ✅ **Idle Sleep (disabled for v1):**
-   - `kIdleSleepEnabled = false` gates the idle-sleep policy while keeping critical-battery shutdown active. The physical DPDT switch disables the Feather regulator and disconnects the tube supply; firmware deep sleep cannot eliminate the tube's ~20 mA standby draw.
+   - `kIdleSleepEnabled = false` gates the idle-sleep policy while keeping critical-battery shutdown active. The physical SPDT switch disables the Feather regulator and disconnects the tube supply; firmware deep sleep cannot eliminate the tube's ~20 mA standby draw.
    - If re-enabled after adding a switched tube supply, idle sleep still fades after `kIdleSleepMs` (2 minutes) with no button held or stick deflection, then deep-sleeps after `kIdleFadeMs`. Any input mid-fade cancels it; USB does not inhibit it.
 
 ✅ _Visible result: fully cordless operation, an on-demand battery and charge gauge in the launcher, low-battery warning during play, and zero risk of flash corruption when the battery runs out._
@@ -723,21 +723,14 @@ with alternating amber/white dots and the full value in serial. Six native rende
 spacing, colours, brightness scaling, reveal timing, the exact capacity limit and reversal.
 Hardware tuning of the initial 25% zero intensity remains a visual check on the silicone tube.
 
-#### 5. Improve low power detection
+#### 5. Improve low power detection ✅
 
-It still sometimes happens that power is initially considered low and the device therefore doesn't start.
-
-barely successful run:
-
-```
-==================================
-[power] CRITICAL at 0.0%  4.23V -- flushing and shutting down
-[PERF] fps=0.0  worst frame=0us / 16667us budget  stick=0.00 (raw 0.466)  batt=0.0% 4.23V CRITICAL
-[power] level CRITICAL -> normal  (105.3%  4.22V)
-[power] battery back to 105.3% -- shutdown aborted, resuming
-```
-
-Or does the correct shutdown abort only work if monitor is attached in some cases?
+Released in firmware 0.9.4. The MAX17048 can report a wrong percentage while it settles after
+boot (seen as `CRITICAL at 0.0%  4.23V`), which shut down a charged console. Readings at or
+below 5% are now ignored if the cell voltage is above 3.8 V, and three critical readings in a
+row are needed before shutting down. The shutdown abort does not depend on a serial monitor,
+but USB power now suppresses critical shutdown, so check for any recurrence on battery.
+See [`docs/phase-8-power.md`](docs/phase-8-power.md#trusting-the-gauge).
 
 #### 4. Remaining product polish
 
@@ -1099,7 +1092,7 @@ Since you want to accept community games eventually, two things move from "nice"
 - **Encoder + analog stick + 2 buttons.** Both input types, deliberately.
 - **Binary score display** as a signature engine feature.
 - **USB-C rechargeable**, via a board with integrated LiPo charging. No consumable batteries.
-- **DPDT power switch.** Off ties EN to GND (Feather regulator disabled) and disconnects BAT from the tube. The LiPo stays connected to the charger, so it charges while switched off; off is low drain, not zero.
+- **SPDT power switch.** EN and the tube's + share the middle terminal: on connects them to BAT, off to GND (Feather regulator disabled, tube unpowered). The LiPo stays connected to the charger, so it charges while switched off; off is low drain, not zero.
 - **Button convention: A = primary/instant, B = hold-to-charge.** Established in Wormfight
   (Phase 2) after a push-back ability on B failed to justify occupying the only spare button.
   A quick stab of B should always do _something_ useful, so B is never a dead button. Games
