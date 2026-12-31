@@ -247,7 +247,9 @@ and the plugs and are harmless: the manufacturer cuts the lettering off there.
 2. Replace the four stick bumps with screw posts up to Z 4.0, at (9.01, 10.74),
    (35.01, 10.74), (9.01, 31.24) and (35.01, 31.24).
 3. Add two more posts up to Z 4.0, at (82.5, 16.3) and (82.5, 34.5).
-4. Give all six a 1.6 mm pilot hole down to Z 1.0, for M2 × 4 screws.
+4. Make all six posts 4 mm wide, with a 1.5 mm pilot hole from the top down to
+   Z 1.0, like the existing lid posts. The hole must not go through the floor. Use
+   M2 × 4 screws, with heads up to 4 mm wide; longer ones hit the bottom of the hole.
 5. Add a tray or ledges that hold the battery at Z 13, so that it never rests
    on the Feather's parts or solder joints. Leave about 1 mm free above it.
 
