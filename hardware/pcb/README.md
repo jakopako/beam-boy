@@ -61,7 +61,7 @@ no resistors. The switch wiring is explained in
 
 | Ref | Part | Notes |
 |---|---|---|
-| U1 | Adafruit Feather ESP32-S3, 8 MB, no PSRAM | **Without headers fitted**, see [Mounting](#mounting-the-feather) |
+| U1 | [Adafruit Feather ESP32-S3](https://www.adafruit.com/product/5323), 8 MB, no PSRAM (product 5323) | **Without headers fitted**, see [Mounting](#mounting-the-feather) |
 | JS1 | Bare 2-axis stick with push switch, from the [Adafruit 512](https://www.adafruit.com/product/512) kit | See [The stick](#the-stick) |
 | R1 | 330 Ω, ¼ W with wire leads | LED data |
 | R2 | 10 kΩ, ¼ W with wire leads, 1% | USB sense, upper leg |
@@ -125,6 +125,11 @@ Adafruit's positions and pad names, in the same orientation as in the table:
 | `B1A`, `B2A` | `STICK_SW`, `GND` |
 | `B1B`, `B2B` | Not connected, as on Adafruit's board |
 | `M1` – `M4` | Housing, `GND` |
+
+[SparkFun's breakout board](https://www.sparkfun.com/sparkfun-thumb-joystick-breakout.html)
+for the same kind of stick confirms this: the potentiometer and housing holes are
+in identical positions, and every pin we use is connected the same way. Only its
+push switch holes differ slightly, at Y 7.62 and 12.7 (0.4 and 0.2 mm from ours).
 
 Left = VRX and USB side = VRY follow Adafruit's board and fit the firmware, which
 reads left/right from `STICK_Y`. Swapping `3V3` and `GND` on a potentiometer
@@ -223,9 +228,8 @@ and the plugs and are harmless: the manufacturer cuts the lettering off there.
 
 ### Button board
 
-- **1.0 mm thick**, like the old board (estimated at about 1 mm), so that the
-  contacts stay at the same height. The main board is 1.6 mm, so order the two
-  boards separately.
+- **1.0 mm thick**, like the old board, so that the contacts stay at the same
+  height. The main board is 1.6 mm, so order the two boards separately.
 - Rubber pad: the four-button pad from a PS4 controller repair set
   ([example](https://www.ebay.de/itm/840213766015)), cut in half. One pad is
   enough for two consoles.
@@ -258,11 +262,12 @@ Before ordering, check on real parts:
       current module.
 - [ ] **Stick direction:** on the current module, with the power off, check with a
       multimeter that `+5V` goes to the pins `V1` and `H1` in
-      [The stick](#the-stick), and that VRX goes to the left potentiometer.
+      [The stick](#the-stick), and that VRX goes to the left potentiometer. Not
+      critical: a reversed or swapped axis can be corrected in the firmware.
 - [ ] **Rubber pads:** check on a real set that neighbouring buttons are 17 mm
-      apart. The shape and proportions match the current pad in photos, but the
-      listing gives no usable dimensions.
-- [ ] **Old button board:** confirm the 1 mm thickness with calipers.
+      apart, as on the current pad (measured, about 17 mm). The shape and
+      proportions match in photos, but the listing gives no usable dimensions.
+- [x] **Old button board:** 1 mm thick, measured.
 
 Also before ordering:
 
