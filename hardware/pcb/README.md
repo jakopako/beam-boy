@@ -37,15 +37,15 @@ Pin pitch is 2.54 mm. All holes sit on this grid.
 | Net | Connects |
 |---|---|
 | `VBAT` | Feather `BAT`, J2 pin 1 |
-| `VSW` (switched) | J2 pin 3, Feather `EN`, J1 pin 1, C1 + |
-| `GND` | Feather `GND`, J1 pin 3, J2 pin 4, J3 pin 3, C1 −, R3, stick GND and housing, one side of the stick push switch |
+| `VSW` (switched) | J2 pin 2, Feather `EN`, J1 pin 1, C1 + |
+| `GND` | Feather `GND`, J1 pin 3, J2 pin 3, J3 pin 2, C1 −, R3, stick GND and housing, one side of the stick push switch |
 | `3V3` | Feather `3V`, stick supply (the module's "+5V" pin) |
 | `USB` | Feather `USB`, R2 |
 | `USB_SENSE` | R2, R3, Feather `12` |
 | `LED_MCU` | Feather `5`, R1 |
 | `LED_DATA` | R1, J1 pin 2 |
 | `BTN_A` | Feather `6`, J3 pin 1 |
-| `BTN_B` | Feather `9`, J3 pin 2 |
+| `BTN_B` | Feather `9`, J3 pin 3 |
 | `STICK_X` | stick VRX, Feather `A5` |
 | `STICK_Y` | stick VRY, Feather `10` |
 | `STICK_SW` | other side of the stick push switch, Feather `A3` |
@@ -67,9 +67,9 @@ no resistors. The switch wiring is explained in
 | R2 | 10 kΩ, ¼ W with wire leads, 1% | USB sense, upper leg |
 | R3 | 15 kΩ, ¼ W with wire leads, 1% | USB sense, lower leg |
 | C1 | 470 µF, ≥ 10 V, 8 mm diameter | Lying flat |
-| J1 | JST XH, 3-pin, side entry | Tube: `VSW`, data, `GND` |
-| J2 | JST PH, 4-pin, side entry | Switch: `VBAT`, not connected, `VSW`, `GND` |
-| J3, J4 | JST PH, 3-pin, side entry | Buttons: A, B, `GND` |
+| J1 | JST PH, 3-pin, side entry (`S3B-PH-K-S`) | Tube: `VSW`, data, `GND` |
+| J2 | Same as J1 | Switch: `VBAT`, `VSW` (middle terminal), `GND` |
+| J3, J4 | Same as J1 | Buttons: A, `GND`, B |
 | SW2, SW3 | Contacts for button A and B | Bare copper on the button board, nothing to fit |
 | SW1 | SPDT slide switch, break-before-make, 19.7 mm long ([similar](https://www.ebay.com/itm/204864400188)) | Stays screwed to the case wall. See [Power switch current](#power-switch-current) |
 | BT1 | Protected LiPo 504050 (5 × 40 × 50 mm, 1500 mAh) | Plugs into the Feather |
@@ -77,12 +77,25 @@ no resistors. The switch wiring is explained in
 The resistors lie flat, with a body of up to 6.3 × 2.5 mm and the leads bent
 7.62 mm apart. Their values are printed on the board underneath them.
 
-All plugs have leads that go through the board. J1 has a pin pitch of 2.5 mm, J2
-to J4 of 2.0 mm. Buy the matching cables ready-crimped, and check the order of
-the wires before plugging them in: it differs between sellers.
+### Plugs and cables
 
-J1, J2 and J3 are deliberately different sizes. If the tube and switch plugs
-were interchangeable, a mix-up could short the battery.
+All four plugs are the same type, with a pin pitch of 2.0 mm and leads that go
+through the board. `TUBE`, `SWITCH` and `BUTTONS` are printed next to the sockets
+on the main board, and every pin is labelled.
+
+Two ready-made cables with a 3-pin PH plug on both ends are enough: use one whole
+for the buttons, and cut the other in half for the tube and the switch.
+
+**Check the order of the wires before plugging the tube in.** It differs between
+sellers, and a reversed cable swaps the tube's power and ground. On the button
+cable it only swaps A and B; on the switch cable, on and off.
+
+The pin order is chosen so that a correctly wired cable in the wrong socket should
+do no damage: no mix-up reverses the tube's power or connects the battery
+straight to `GND`. The closest case is the button cable in the switch socket:
+pressing A and B together then connects the battery to `GND` through both rubber
+contacts, whose resistance should keep the current small. This was worked out from
+the schematic, not tested. Keep the order if the board is ever changed.
 
 ## The stick
 
@@ -182,7 +195,8 @@ Only 2 mm are free below the main board: trim all pins there to 1.5 mm.
 - Ground plane on both layers.
 - `VBAT`, `VSW` and their ground return: filled areas, on both layers where they
   pass between the Feather's pins. The narrowest spot is about 1.3 mm wide, at
-  `EN`. They carry the whole tube current. Use 24 AWG or thicker wire for J1 and J2.
+  `EN`. They carry the whole tube current. Use 24 AWG wire for J1 and J2; PH
+  contacts take nothing thicker.
 - **No copper under the Feather's antenna.** The notch at the top of the main
   board is for this; keep copper 1 mm away from its edges too.
 - C1 next to J1, R1 close to Feather pin `5`.
@@ -190,7 +204,7 @@ Only 2 mm are free below the main board: trim all pins there to 1.5 mm.
 - Label every connector pin, and mark pin 1.
 - No copper or vias within 2.2 mm of a screw hole's centre, for the screw heads.
 
-DRC reports 22 warnings about lettering that crosses the board edge (16 on the
+DRC reports 26 warnings about lettering that crosses the board edge (20 on the
 main board, 6 on the button board). They come from the outlines of the Feather
 and the plugs and are harmless: the manufacturer cuts the lettering off there.
 
