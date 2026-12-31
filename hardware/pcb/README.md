@@ -63,9 +63,9 @@ no resistors. The switch wiring is explained in
 |---|---|---|
 | U1 | Adafruit Feather ESP32-S3, 8 MB, no PSRAM | **Without headers fitted**, see [Mounting](#mounting-the-feather) |
 | JS1 | Bare 2-axis stick with push switch, from the [Adafruit 512](https://www.adafruit.com/product/512) kit | See [The stick](#the-stick) |
-| R1 | 330 Ω, 0805 | LED data |
-| R2 | 10 kΩ, 0805, 1% | USB sense, upper leg |
-| R3 | 15 kΩ, 0805, 1% | USB sense, lower leg |
+| R1 | 330 Ω, ¼ W with wire leads | LED data |
+| R2 | 10 kΩ, ¼ W with wire leads, 1% | USB sense, upper leg |
+| R3 | 15 kΩ, ¼ W with wire leads, 1% | USB sense, lower leg |
 | C1 | 470 µF, ≥ 10 V, 8 mm diameter | Lying flat |
 | J1 | JST XH, 3-pin, side entry | Tube: `VSW`, data, `GND` |
 | J2 | JST PH, 4-pin, side entry | Switch: `VBAT`, not connected, `VSW`, `GND` |
@@ -73,6 +73,13 @@ no resistors. The switch wiring is explained in
 | SW2, SW3 | Contacts for button A and B | Bare copper on the button board, nothing to fit |
 | SW1 | SPDT slide switch, break-before-make, 19.7 mm long ([similar](https://www.ebay.com/itm/204864400188)) | Stays screwed to the case wall. See [Power switch current](#power-switch-current) |
 | BT1 | Protected LiPo 504050 (5 × 40 × 50 mm, 1500 mAh) | Plugs into the Feather |
+
+The resistors lie flat, with a body of up to 6.3 × 2.5 mm and the leads bent
+7.62 mm apart. Their values are printed on the board underneath them.
+
+All plugs have leads that go through the board. J1 has a pin pitch of 2.5 mm, J2
+to J4 of 2.0 mm. Buy the matching cables ready-crimped, and check the order of
+the wires before plugging them in: it differs between sellers.
 
 J1, J2 and J3 are deliberately different sizes. If the tube and switch plugs
 were interchangeable, a mix-up could short the battery.
@@ -137,10 +144,23 @@ room for the battery above it:
 
 The battery is 5 mm thick and needs room to swell with age.
 
-- Put a layer of Kapton tape between the boards.
-- Solder with loose header pins, then remove the plastic and trim the pins.
+Each pin goes through both boards and is soldered to both:
+
+1. Put Kapton tape on the main board under the Feather. Keep all pin holes free.
+2. Push the long ends of two header strips through the main board from below and
+   put the Feather on top. The plastic of the strips stays below the main board.
+3. Press the boards flat together and solder the pins on top of the Feather.
+4. Turn it over, pull the plastic off the pins and solder them to the main board.
+5. Trim the pins on both sides, to at most 1.5 mm below the main board.
+6. Before connecting the battery, check with a multimeter that `BAT`, `EN`, `USB`,
+   `3V` and `GND` are not shorted to each other.
+
+Only 13 pins are connected: `BAT EN USB 12 10 9 6 5` on the left and
+`3V 3V GND A3 A5` on the right. Solder `SDA`, `RST` and `DB` as well, so that all
+four corners are held. The other pins can be left out.
+
 - A Feather that already has headers cannot be used unless they are removed.
-- Replacing the Feather later means unsoldering 28 pins.
+- Replacing the Feather later means unsoldering all of these pins.
 
 ## Heights
 
