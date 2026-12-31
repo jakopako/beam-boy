@@ -208,8 +208,10 @@ battery tray, and C1 has 1.1 mm to the lid and 0.5 mm to the current stick.
 
 ## Layout rules
 
-- 2 layers, 1 oz copper, **ENIG** finish; main board 1.6 mm thick. The button contacts need the
-  gold; plain tinned pads wear and corrode.
+- 2 layers, 1 oz copper; main board 1.6 mm thick.
+- Surface finish: lead-free HASL (tin) is enough for the main board and for
+  prototypes of the button board. Use gold (ENIG) for the final button board: tinned
+  contacts wear and oxidise over time. Avoid OSP and bare copper there.
 - Ground plane on both layers.
 - `VBAT`, `VSW` and their ground return: filled areas, on both layers where they
   pass between the Feather's pins. The narrowest spot is about 1.3 mm wide, at
