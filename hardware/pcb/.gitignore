@@ -1,0 +1,5 @@
+# Per-user view settings, automatic backups and caches
+*.kicad_prl
+*-backups/
+fp-info-cache
+~*.lck

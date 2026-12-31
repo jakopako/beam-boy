@@ -1,0 +1,116 @@
+(footprint "CP_Radial_D8.0mm_L11.5mm_P3.50mm_Flat"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Radial electrolytic capacitor lying flat, 8 x 11.5 mm, leads bent down")
+	(property "Reference" "REF**"
+		(at 0 7 0)
+		(layer "F.SilkS")
+		(uuid "cffcf6c8-09de-4352-9e7b-eb40aa56ff50")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "CP_Radial_Flat"
+		(at 0 9 0)
+		(layer "F.Fab")
+		(uuid "6b6fdd3c-51c4-4f85-9b87-bcd6a0791787")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "87a5dc69-0bae-4da6-a8ae-509e21c0c426")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3b630062-074e-4e07-b0a5-d8f9b2eafb28")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -5.75 1.5)
+		(end 2.25 13)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "f97d39d1-7f2f-468f-aafd-251b51bd24b7")
+	)
+	(fp_poly
+		(pts
+			(xy -6 1.25) (xy -4.55 1.25) (xy -4.55 -0.9) (xy 1.05 -0.9) (xy 1.05 1.25) (xy 2.5 1.25) (xy 2.5 13.25)
+			(xy -6 13.25)
+		)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "03f177e9-1336-45bc-99a5-7a7fdab1ee40")
+	)
+	(fp_rect
+		(start -5.75 1.5)
+		(end 2.25 13)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "e6dfe3f2-ba1a-4484-aee4-828861a2d5b2")
+	)
+	(fp_text user "+"
+		(at 1.6 2.8 0)
+		(layer "F.SilkS")
+		(uuid "384f06b5-76cb-4e12-8f54-c40037542923")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.2)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 1.6 1.6)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "1500f137-8cbd-4953-a5bf-fb67ec3623e7")
+	)
+	(pad "2" thru_hole circle
+		(at -3.5 0)
+		(size 1.6 1.6)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "eb3cfde2-aa83-490f-89bf-fee28345d590")
+	)
+	(embedded_fonts no)
+)
