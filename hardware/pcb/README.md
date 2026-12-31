@@ -9,7 +9,7 @@ Two boards replace the hand wiring inside the existing case:
 
 - **Main board** (79 × 42.4 mm): Feather, stick, resistors, capacitor and
   plugs for everything else.
-- **Button board** (about 32 × 39 mm): the A/B contacts, on the raised platform
+- **Button board** (about 32 × 40 mm): the A/B contacts, on the raised platform
   where the salvaged controller board sits now.
 
 ![Layout seen from above](layout.png)
@@ -66,7 +66,7 @@ no resistors. The switch wiring is explained in
 | R1 | 330 Ω, ¼ W with wire leads | LED data |
 | R2 | 10 kΩ, ¼ W with wire leads, 1% | USB sense, upper leg |
 | R3 | 15 kΩ, ¼ W with wire leads, 1% | USB sense, lower leg |
-| C1 | 470 µF, ≥ 10 V, 8 mm diameter | Lying flat |
+| C1 | 470 µF, 10 V or 16 V, 8 × 11.5 mm, 3.5 mm lead spacing | Lying flat. There is room for up to 8.5 × 12.5 mm |
 | J1 | JST PH, 3-pin, side entry (`S3B-PH-K-S`) | Tube: `VSW`, data, `GND` |
 | J2 | Same as J1 | Switch: `VBAT`, `VSW` (middle terminal), `GND` |
 | J3, J4 | Same as J1 | Buttons: A, `GND`, B |
@@ -96,6 +96,9 @@ straight to `GND`. The closest case is the button cable in the switch socket:
 pressing A and B together then connects the battery to `GND` through both rubber
 contacts, whose resistance should keep the current small. This was worked out from
 the schematic, not tested. Keep the order if the board is ever changed.
+
+Plug in the switch and button cables before screwing the boards down: with the
+boards in place, there is not enough room to push the plugs in from the side.
 
 ## The stick
 
@@ -182,11 +185,21 @@ four corners are held. The other pins can be left out.
 | 2.0 | Case floor |
 | 4.0 – 5.6 | Main board (1.6 mm thick) |
 | 5.6 – 7.2 | Feather board |
+| 5.6 – 10.4 | Plugs on the main board (4.8 mm high) |
+| 5.6 – 14.1 | C1, at its largest (8.5 mm); not under the battery |
+| 10.0 – 11.0 | Button board |
+| 11.0 – 15.8 | Plug on the button board |
 | 12.0 | Top of the Feather's battery connector |
 | 13.0 – 18.0 | Battery, with 1 mm for a tray below it |
 | 20.0 | Underside of the lid |
 
-Only 2 mm are free below the main board: trim all pins there to 1.5 mm.
+Only 2 mm are free below the main board: trim all pins there to 1.5 mm. This
+includes the plugs, whose pins would otherwise stick out by 1.8 mm.
+
+The plug sizes come from the [JST PH datasheet](https://www.jst-mfg.com/product/pdf/eng/ePH.pdf).
+The capacitor size and its tolerances come from Panasonic's NHG series; compare
+them if you buy a different one. With these sizes, the plugs stay 1.6 mm below the
+battery tray, and C1 has 1.1 mm to the lid and 0.5 mm to the current stick.
 
 ## Layout rules
 
@@ -255,6 +268,6 @@ Also before ordering:
 
 - [ ] Print both layout PDFs at 100% on paper, lay them into the case and put the
       real parts on them.
-- [ ] Check the connector and capacitor heights against their datasheets.
+- [x] Check the connector and capacitor sizes against their datasheets.
 - [x] Run KiCad's electrical check (ERC). Repeat it after any schematic change.
 - [x] Run KiCad's design rule check (DRC). Repeat it after any layout change.
