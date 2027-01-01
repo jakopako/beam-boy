@@ -1,9 +1,9 @@
 # Beam Boy PCB specification
 
-> **Status: draft, nothing ordered or built yet.** Schematics and board layouts
-> are drawn; KiCad's electrical and design rule checks (ERC and DRC) report no
-> errors. The outlines were checked against the 3D model of the v1 case. The
-> stick and the rubber pads still have to be checked against real parts (see [Open points](#open-points)).
+> **Status: first boards (v0.1) ordered, nothing built or tested yet.** KiCad's
+> electrical and design rule checks (ERC and DRC) report no errors. The outlines
+> were checked against the 3D model of the v1 case and with a 1:1 paper print. Some
+> points still have to be checked on real parts (see [Open points](#open-points)).
 
 Two boards replace the hand wiring inside the existing case:
 
@@ -260,7 +260,7 @@ the main board and the case or lid is 0.5 mm.
 
 ## Open points
 
-Before ordering, check on real parts:
+Still to check on real parts:
 
 - [ ] **Stick:** buy one Adafruit 512. Compare its height, cap and pins with the
       current module.
@@ -273,9 +273,9 @@ Before ordering, check on real parts:
       proportions match in photos, but the listing gives no usable dimensions.
 - [x] **Old button board:** 1 mm thick, measured.
 
-Also before ordering:
+Before ordering boards, also after any change:
 
-- [ ] Print both layout PDFs at 100% on paper, lay them into the case and put the
+- [x] Print both layout PDFs at 100% on paper, lay them into the case and put the
       real parts on them.
 - [x] Check the connector and capacitor sizes against their datasheets.
 - [x] Run KiCad's electrical check (ERC). Repeat it after any schematic change.

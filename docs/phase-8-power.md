@@ -366,8 +366,12 @@ Choosing the switch:
 
 - It must be **break-before-make**. A make-before-break (shorting) switch
   briefly shorts BAT to GND on every flip.
-- Its contacts carry the tube's whole supply current, so they must be rated
-  for the tube's maximum DC current (pick ≥ 2 A).
+- Its contacts carry the tube's whole supply current. A small slide switch
+  (often rated for about 0.5 A) is enough for normal use: no measurement on
+  the prototype has exceeded 100 mA. The estimated worst case is about 0.9 A
+  (all white at the brightness cap of 128). If games or a higher cap ever get
+  near that, pick a switch rated for ≥ 2 A. See
+  [Power switch current](../hardware/pcb/README.md#power-switch-current).
 
 The battery remains connected to the Feather's JST connector, so it can
 charge over USB while switched off. This is not a complete battery
